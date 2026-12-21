@@ -11,9 +11,9 @@ export default function Header() {
 
   return (
     <header>
-      <Link className="logo" href="/" aria-label={t("homeAria", { name: site.name })}>
+      <Link className="logo" href="/" aria-label={t("homeAria", { name: site.logoText })}>
         <img src="/images/icon.webp" alt="" className="logo-mark" aria-hidden="true" />
-        <span className="logo-name">{site.name}</span>
+        <span className="logo-name">{site.logoText}</span>
       </Link>
       <nav className="nav" aria-label={t("mainNav")}>
         <a href="/#portfolio">{t("navWork")}</a>

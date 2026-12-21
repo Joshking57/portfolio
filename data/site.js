@@ -2,6 +2,8 @@
 // Fields ending in "Am" are the Amharic versions shown in አማርኛ mode.
 export const site = {
   name: "Yosef Kebede",
+  // Text shown next to the logo mark in the header.
+  logoText: "YK",
   location: "Hawassa, Ethiopia",
   locationAm: "ሀዋሳ፣ ኢትዮጵያ",
   email: "yosefkebedecheto@gmail.com",
