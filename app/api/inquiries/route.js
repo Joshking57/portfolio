@@ -8,13 +8,27 @@ import {
   formatSubmittedAt,
   clip,
 } from "../../../lib/telegram";
-import { serviceOptions, tt, normalizeDateValue } from "../../../data/inquiry";
+import {
+  questionSets,
+  getEffectiveServices,
+  getMissingRequired,
+  questionLabel,
+  serviceName,
+  normalizeDateValue,
+} from "../../../data/inquiry";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const validIds = new Set(serviceOptions.map((s) => s.id));
+const PHONE_RE = /^[+]?[\d\s\-().]{7,25}$/;
+const TELEGRAM_RE = /^@?[A-Za-z0-9_]{5,32}$/;
+const INSTAGRAM_RE = /^@?[A-Za-z0-9._]{1,30}$/;
+
+function validPhone(value) {
+  const text = String(value || "").trim();
+  return PHONE_RE.test(text) && (text.match(/\d/g) || []).length >= 7;
+}
 
 function fail(message, status = 400) {
   return NextResponse.json({ error: message }, { status });
@@ -28,35 +42,69 @@ export async function POST(request) {
     return fail("Invalid request body");
   }
 
-  const { services: selected, project, contact } = body || {};
+  const { services: selected, multipleServices, details, project, contact, timeZone } = body || {};
+  const effective = getEffectiveServices({ services: selected, multipleServices });
+  if (Array.isArray(selected) && selected.includes("multiple") && !(Array.isArray(multipleServices) && multipleServices.length)) {
+    return fail("Select at least one service for Multiple Services");
+  }
+  if (!effective.length) return fail("Select at least one service");
 
-  // --- Essential validation only ---
-  const selectedIds = Array.isArray(selected)
-    ? [...new Set(selected.filter((id) => validIds.has(id)))]
-    : [];
-  if (!selectedIds.length) return fail("Select at least one service");
-
+  // General project context stays optional; the service questions below are
+  // the required part of the request.
   const description = clip(project?.description, 1600);
-  if (!description) return fail("A short project description is required");
+  const goal = clip(project?.goal, 500);
+  const reference = clip(project?.reference, 500);
 
   if (!contact || typeof contact !== "object") return fail("Contact information is required");
   const name = clip(contact.name, 100);
   if (!name) return fail("Full name is required");
 
   const email = clip(contact.email, 160);
-  const whatsapp = clip(contact.whatsapp, 60);
-  if (!email && !whatsapp) return fail("An email address or WhatsApp number is required");
-  if (email && !EMAIL_RE.test(email)) return fail("Invalid email address");
+  if (!email) return fail("Email address is required");
+  if (!EMAIL_RE.test(email)) return fail("Invalid email address");
+
+  const phone = clip(contact.phone || contact.whatsapp, 60);
+  if (!phone) return fail("Phone / WhatsApp number is required");
+  if (!validPhone(phone)) return fail("Invalid phone / WhatsApp number");
+
+  const telegramRaw = clip(contact.telegram, 40);
+  if (telegramRaw && !TELEGRAM_RE.test(telegramRaw)) return fail("Invalid Telegram username");
+  const telegramUser = telegramRaw.replace(/^@/, "");
+
+  const instagramRaw = clip(contact.instagram, 40);
+  if (instagramRaw && !INSTAGRAM_RE.test(instagramRaw)) return fail("Invalid Instagram username");
+  const instagram = instagramRaw.replace(/^@/, "");
 
   const country = clip(contact.country, 80);
-  const goal = clip(project?.goal, 500);
-  const reference = clip(project?.reference, 500);
 
   // Reject anything that is not a real YYYY-MM-DD date (e.g. 153673-04-04).
   const rawStart = clip(project?.start, 80);
   const start = normalizeDateValue(rawStart);
   if (rawStart && !start) {
     return fail("Invalid preferred start date. Please use YYYY-MM-DD (for example 2026-03-15).", 400);
+  }
+
+  // Timezone comes from the browser so the recorded submission time matches
+  // the client's actual date/time, not just the server's UTC clock.
+  const zone = clip(timeZone, 64) || "UTC";
+
+  // Sanitise every dynamic answer using the same shared field definitions the
+  // browser used to render the form.
+  const cleanDetails = {};
+  for (const id of effective) {
+    const source = details && typeof details === "object" ? details[id] : {};
+    const group = {};
+    for (const field of questionSets[id] || []) {
+      const max = field.type === "textarea" ? 1600 : field.type === "select" ? 120 : 500;
+      group[field.id] = clip(source?.[field.id], max);
+    }
+    cleanDetails[id] = group;
+  }
+  for (const id of effective) {
+    const missing = getMissingRequired(id, cleanDetails[id]);
+    if (missing.length) {
+      return fail(`Missing required ${questionLabel(id, missing[0], "en")} for ${serviceName(id, "en")}`);
+    }
   }
 
   // --- Telegram must be configured. Never fake a successful delivery. ---
@@ -66,17 +114,20 @@ export async function POST(request) {
 
   const referenceId = generateReference();
   const createdAt = new Date().toISOString();
-  const serviceNames = selectedIds.map(
-    (id) => tt(serviceOptions.find((s) => s.id === id)?.name, "en")
-  );
+  const serviceNames = effective.map((id) => serviceName(id, "en"));
+  if (Array.isArray(selected) && selected.includes("multiple")) serviceNames.unshift("Multiple Services");
 
   const record = {
     reference: referenceId,
     createdAt,
-    submittedAt: formatSubmittedAt(createdAt),
+    submittedAt: formatSubmittedAt(createdAt, zone),
+    timeZone: zone,
     services: serviceNames,
+    serviceIds: effective,
+    multiple: Array.isArray(selected) && selected.includes("multiple"),
     project: { description, goal, reference, start },
-    client: { name, email, whatsapp, country },
+    client: { name, email, phone, whatsapp: phone, telegram: telegramUser, instagram, country },
+    details: cleanDetails,
   };
 
   // Success is reported only after Telegram confirms delivery.

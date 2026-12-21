@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useLanguage } from "../LanguageProvider";
 import { Field, StepHeading } from "./fields";
-import { tt, wizardText, serviceOptions, countries, normalizeDateValue } from "../../data/inquiry";
+import {
+  tt,
+  wizardText,
+  serviceOptions,
+  SERVICE_IDS,
+  countries,
+  normalizeDateValue,
+  questionSets,
+  getEffectiveServices,
+  serviceName,
+} from "../../data/inquiry";
 import { site } from "../../data/site";
 
 // YYYY-MM-DD using the visitor's local date (not UTC, which can be a day off).
@@ -26,13 +36,30 @@ export function ServiceStep({ data, setData, errors }) {
   const { lang } = useLanguage();
 
   function toggle(id) {
-    setData((prev) => ({
-      ...prev,
-      services: prev.services.includes(id)
-        ? prev.services.filter((x) => x !== id)
-        : [...prev.services, id],
-    }));
+    setData((prev) => {
+      const has = prev.services.includes(id);
+      const services = has ? prev.services.filter((x) => x !== id) : [...prev.services, id];
+      return {
+        ...prev,
+        services,
+        // Turning "Multiple Services" off also clears its sub-selection.
+        multipleServices: id === "multiple" && has ? [] : prev.multipleServices,
+      };
+    });
   }
+
+  function toggleMulti(id) {
+    setData((prev) => {
+      const list = Array.isArray(prev.multipleServices) ? prev.multipleServices : [];
+      return {
+        ...prev,
+        multipleServices: list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
+      };
+    });
+  }
+
+  const multiSelected = data.services.includes("multiple");
+  const effective = getEffectiveServices(data);
 
   return (
     <div>
@@ -60,9 +87,33 @@ export function ServiceStep({ data, setData, errors }) {
           );
         })}
       </div>
-      {data.services.length > 0 && (
+
+      {multiSelected && (
+        <div className="inq-subservices">
+          <p className="inq-hint">{tt(wizardText.multiHint, lang)}</p>
+          <div className="inq-choice-row">
+            {SERVICE_IDS.map((id) => {
+              const on = (data.multipleServices || []).includes(id);
+              return (
+                <button
+                  type="button"
+                  key={id}
+                  className={on ? "is-on" : ""}
+                  aria-pressed={on}
+                  onClick={() => toggleMulti(id)}
+                >
+                  {serviceName(id, lang)}
+                </button>
+              );
+            })}
+          </div>
+          {errors.multipleServices && <p className="inq-error" role="alert">{errors.multipleServices}</p>}
+        </div>
+      )}
+
+      {effective.length > 0 && (
         <p className="inq-selected-note">
-          {tt(wizardText.selectedCount, lang).replace("{count}", data.services.length)}
+          {tt(wizardText.selectedCount, lang).replace("{count}", effective.length)}
         </p>
       )}
       {errors.services && <p className="inq-error inq-block-error" role="alert">{errors.services}</p>}
@@ -70,11 +121,77 @@ export function ServiceStep({ data, setData, errors }) {
   );
 }
 
-/* ---------- 2. Project details ---------- */
+/* ---------- Dynamic field renderer ---------- */
+function DynamicField({ serviceId, field, data, setData, errors }) {
+  const { lang } = useLanguage();
+  const value = (data.details?.[serviceId]?.[field.id]) || "";
+  const error = errors[`${serviceId}.${field.id}`];
+  const id = `inq-${serviceId}-${field.id}`;
+
+  function setValue(next) {
+    setData((prev) => ({
+      ...prev,
+      details: {
+        ...prev.details,
+        [serviceId]: { ...(prev.details?.[serviceId] || {}), [field.id]: next },
+      },
+    }));
+  }
+
+  let control;
+  if (field.type === "select") {
+    control = (
+      <select
+        id={id}
+        className="inq-input"
+        value={value}
+        aria-invalid={Boolean(error)}
+        onChange={(e) => setValue(e.target.value)}
+      >
+        <option value="">—</option>
+        {(field.options || []).map((option) => (
+          // Canonical English value on the wire, translated label on screen.
+          <option key={tt(option, "en")} value={tt(option, "en")}>{tt(option, lang)}</option>
+        ))}
+      </select>
+    );
+  } else if (field.type === "textarea") {
+    control = (
+      <textarea
+        id={id}
+        className="inq-input"
+        rows="3"
+        maxLength="1600"
+        placeholder={tt(field.placeholder, lang)}
+        value={value}
+        aria-invalid={Boolean(error)}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    );
+  } else {
+    control = (
+      <input
+        id={id}
+        className="inq-input"
+        type={field.type === "url" ? "url" : "text"}
+        maxLength="500"
+        placeholder={tt(field.placeholder, lang)}
+        value={value}
+        aria-invalid={Boolean(error)}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    );
+  }
+
+  return <Field label={field.label} required={field.required} error={error}>{control}</Field>;
+}
+
+/* ---------- 2. Project details (dynamic per service) ---------- */
 export function DetailsStep({ data, setData, errors }) {
   const { lang } = useLanguage();
   const p = data.project;
-  const set = (patch) => setData({ ...data, project: { ...p, ...patch } });
+  const services = getEffectiveServices(data);
+  const set = (patch) => setData((prev) => ({ ...prev, project: { ...prev.project, ...patch } }));
 
   return (
     <div>
@@ -83,12 +200,13 @@ export function DetailsStep({ data, setData, errors }) {
         title={wizardText.detailHeading}
         description={wizardText.detailDesc}
       />
+
       <div className="inq-fields-stack">
-        <Field label={wizardText.description} required error={errors.description}>
+        <Field label={wizardText.description} error={errors.description}>
           <textarea
             id="inq-description"
             className="inq-input"
-            rows="4"
+            rows="3"
             maxLength="1600"
             placeholder={tt(wizardText.descriptionPlaceholder, lang)}
             value={p.description}
@@ -131,15 +249,41 @@ export function DetailsStep({ data, setData, errors }) {
           />
         </Field>
       </div>
+
+      {services.length > 0 && (
+        <div className="inq-question-group">
+          <h3>{tt(wizardText.serviceQuestionsTitle, lang)}</h3>
+          {services.map((id, index) => (
+            <details key={id} className="inq-dynamic-service" open={services.length === 1 || index === 0}>
+              <summary>
+                <span className="inq-dynamic-title">{serviceName(id, lang)}</span>
+              </summary>
+              <div className="inq-dynamic-body inq-fields-stack">
+                {(questionSets[id] || []).map((field) => (
+                  <DynamicField
+                    key={field.id}
+                    serviceId={id}
+                    field={field}
+                    data={data}
+                    setData={setData}
+                    errors={errors}
+                  />
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-/* ---------- 3. Contact + summary ---------- */
+/* ---------- 3. Contact + review ---------- */
 export function ContactStep({ data, setData, errors }) {
   const { lang } = useLanguage();
   const c = data.contact;
-  const set = (patch) => setData({ ...data, contact: { ...c, ...patch } });
+  const set = (patch) => setData((prev) => ({ ...prev, contact: { ...prev.contact, ...patch } }));
+  const phone = c.phone || c.whatsapp || "";
 
   return (
     <div>
@@ -171,11 +315,11 @@ export function ContactStep({ data, setData, errors }) {
           >
             <option value="">—</option>
             {countries.map((country) => (
-              <option key={tt(country, "en")} value={tt(country, lang)}>{tt(country, lang)}</option>
+              <option key={tt(country, "en")} value={tt(country, "en")}>{tt(country, lang)}</option>
             ))}
           </select>
         </Field>
-        <Field label={wizardText.email} error={errors.email}>
+        <Field label={wizardText.email} required error={errors.email}>
           <input
             id="inq-email"
             className="inq-input"
@@ -187,17 +331,41 @@ export function ContactStep({ data, setData, errors }) {
             onChange={(e) => set({ email: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.whatsapp} error={errors.whatsapp}>
+        <Field label={wizardText.phone} required error={errors.phone || errors.whatsapp}>
           <input
-            id="inq-whatsapp"
+            id="inq-phone"
             className="inq-input"
             type="tel"
             autoComplete="tel"
             maxLength="60"
             placeholder="+251…"
-            value={c.whatsapp}
-            aria-invalid={Boolean(errors.whatsapp)}
-            onChange={(e) => set({ whatsapp: e.target.value })}
+            value={phone}
+            aria-invalid={Boolean(errors.phone || errors.whatsapp)}
+            onChange={(e) => set({ phone: e.target.value, whatsapp: e.target.value })}
+          />
+        </Field>
+        <Field label={wizardText.telegramUsername} error={errors.telegram}>
+          <input
+            id="inq-telegram"
+            className="inq-input"
+            type="text"
+            maxLength="40"
+            placeholder="@username"
+            value={c.telegram || ""}
+            aria-invalid={Boolean(errors.telegram)}
+            onChange={(e) => set({ telegram: e.target.value })}
+          />
+        </Field>
+        <Field label={wizardText.instagramUsername} error={errors.instagram}>
+          <input
+            id="inq-instagram"
+            className="inq-input"
+            type="text"
+            maxLength="40"
+            placeholder="@username"
+            value={c.instagram || ""}
+            aria-invalid={Boolean(errors.instagram)}
+            onChange={(e) => set({ instagram: e.target.value })}
           />
         </Field>
       </div>
@@ -207,7 +375,7 @@ export function ContactStep({ data, setData, errors }) {
   );
 }
 
-/* ---------- Final summary ---------- */
+/* ---------- Final review ---------- */
 function Row({ label, value }) {
   const { lang } = useLanguage();
   return (
@@ -218,26 +386,50 @@ function Row({ label, value }) {
   );
 }
 
-export function Summary({ data, onEdit }) {
+function at(value) {
+  const clean = String(value || "").trim().replace(/^@/, "");
+  return clean ? `@${clean}` : "";
+}
+
+export function Summary({ data }) {
   const { lang } = useLanguage();
   const p = data.project;
   const c = data.contact;
-  const names = data.services.map((id) => tt(serviceOptions.find((s) => s.id === id)?.name, lang));
-  const contact = [c.email, c.whatsapp].filter(Boolean).join(" · ");
+  const services = getEffectiveServices(data);
 
   return (
     <section className="inq-summary inq-summary-final" aria-label={tt(wizardText.summaryTitle, lang)}>
       <header className="inq-summary-final-head">
         <h3>{tt(wizardText.summaryTitle, lang)}</h3>
       </header>
+
       <div className="inq-tags">
-        {names.map((name) => <span key={name}>{name}</span>)}
+        {services.map((id) => <span key={id}>{serviceName(id, lang)}</span>)}
       </div>
-      <Row label={tt(wizardText.summaryDescription, lang)} value={p.description} />
-      <Row label={tt(wizardText.summaryGoal, lang)} value={p.goal} />
-      <Row label={tt(wizardText.summaryReference, lang)} value={p.reference} />
+
+      <Row label={tt(wizardText.fullName, lang)} value={c.name} />
+      <Row label={tt(wizardText.email, lang)} value={c.email} />
+      <Row label={tt(wizardText.phone, lang)} value={c.phone || c.whatsapp} />
+      <Row label={tt(wizardText.telegramUsername, lang)} value={at(c.telegram)} />
+      <Row label={tt(wizardText.instagramUsername, lang)} value={at(c.instagram)} />
+      <Row label={tt(wizardText.country, lang)} value={c.country} />
       <Row label={tt(wizardText.summaryStart, lang)} value={normalizeDateValue(p.start)} />
-      <Row label={tt(wizardText.summaryClient, lang)} value={`${c.name}${contact ? ` · ${contact}` : ""}${c.country ? ` · ${c.country}` : ""}`} />
+
+      {services.map((id) => (
+        <div className="inq-summary-group" key={id}>
+          <h4>{serviceName(id, lang)}</h4>
+          {(questionSets[id] || []).map((field) => (
+            <Row key={field.id} label={tt(field.label, lang)} value={data.details?.[id]?.[field.id]} />
+          ))}
+        </div>
+      ))}
+
+      <div className="inq-summary-group">
+        <h4>{tt(wizardText.summaryDescription, lang)}</h4>
+        <Row label={tt(wizardText.summaryGoal, lang)} value={p.goal} />
+        <Row label={tt(wizardText.summaryReference, lang)} value={p.reference} />
+        <Row label={tt(wizardText.description, lang)} value={p.description} />
+      </div>
     </section>
   );
 }

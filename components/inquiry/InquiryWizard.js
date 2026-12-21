@@ -4,16 +4,33 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../LanguageProvider";
 import { Progress } from "./fields";
 import { ServiceStep, DetailsStep, ContactStep, SuccessScreen } from "./Steps";
-import { tt, wizardText, normalizeDateValue } from "../../data/inquiry";
+import {
+  tt,
+  wizardText,
+  normalizeDateValue,
+  getEffectiveServices,
+  getMissingRequired,
+  questionLabel,
+} from "../../data/inquiry";
 
 const DRAFT_KEY = "yk-inquiry-draft-simple";
 const INITIAL = {
   services: [],
+  multipleServices: [],
   project: { description: "", goal: "", reference: "", start: "" },
-  contact: { name: "", email: "", whatsapp: "", country: "" },
+  contact: { name: "", email: "", phone: "", whatsapp: "", telegram: "", instagram: "", country: "" },
+  details: {},
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[+]?[\d\s\-().]{7,25}$/;
+const TELEGRAM_RE = /^@?[A-Za-z0-9_]{5,32}$/;
+const INSTAGRAM_RE = /^@?[A-Za-z0-9._]{1,30}$/;
+
+function validPhone(value) {
+  const text = String(value || "").trim();
+  return PHONE_RE.test(text) && (text.match(/\d/g) || []).length >= 7;
+}
 
 export default function InquiryWizard({ telegramConfigured = true }) {
   const { lang } = useLanguage();
@@ -31,15 +48,22 @@ export default function InquiryWizard({ telegramConfigured = true }) {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
+        const contact = { ...INITIAL.contact, ...(parsed.contact || {}) };
+        // Migrate old drafts that only had a "WhatsApp" field.
+        contact.phone = contact.phone || contact.whatsapp || "";
+        contact.whatsapp = contact.phone;
         setData({
           ...INITIAL,
           ...parsed,
-          // Discard bad dates restored from an old/corrupted draft.
+          services: Array.isArray(parsed.services) ? parsed.services : [],
+          multipleServices: Array.isArray(parsed.multipleServices) ? parsed.multipleServices : [],
+          details: parsed.details && typeof parsed.details === "object" ? parsed.details : {},
           project: {
             ...INITIAL.project,
             ...(parsed.project || {}),
             start: normalizeDateValue(parsed.project?.start),
           },
+          contact,
         });
       }
     } catch {
@@ -64,22 +88,44 @@ export default function InquiryWizard({ telegramConfigured = true }) {
 
   function getStepErrors(index) {
     const found = {};
-    if (index === 0 && !data.services.length) {
-      found.services = tt(wizardText.selectAtLeastOne, lang);
+    const effective = getEffectiveServices(data);
+
+    if (index === 0) {
+      if (!effective.length) found.services = tt(wizardText.selectAtLeastOne, lang);
+      if (data.services.includes("multiple") && !(data.multipleServices || []).length) {
+        found.multipleServices = tt(wizardText.selectAtLeastOne, lang);
+      }
     }
+
     if (index === 1) {
-      if (!data.project.description.trim()) found.description = tt(wizardText.fillRequired, lang);
       if (data.project.start && !normalizeDateValue(data.project.start)) {
         found.start = tt(wizardText.invalidDate, lang);
       }
+      for (const id of effective) {
+        for (const fieldId of getMissingRequired(id, data.details?.[id])) {
+          found[`${id}.${fieldId}`] = tt(wizardText.fillRequiredField, lang)
+            .replace("{field}", questionLabel(id, fieldId, lang));
+        }
+      }
     }
+
     if (index === 2) {
-      if (!data.contact.name.trim()) found.name = tt(wizardText.nameRequired, lang);
-      const email = data.contact.email.trim();
-      const whatsapp = data.contact.whatsapp.trim();
-      if (!email && !whatsapp) found.contact = tt(wizardText.contactRequired, lang);
-      else if (email && !EMAIL_RE.test(email)) found.email = tt(wizardText.invalidEmail, lang);
+      const c = data.contact;
+      const name = String(c.name || "").trim();
+      const email = String(c.email || "").trim();
+      const phone = String(c.phone || c.whatsapp || "").trim();
+      const telegram = String(c.telegram || "").trim();
+      const instagram = String(c.instagram || "").trim();
+
+      if (!name) found.name = tt(wizardText.nameRequired, lang);
+      if (!email) found.email = tt(wizardText.emailRequired, lang);
+      else if (!EMAIL_RE.test(email)) found.email = tt(wizardText.invalidEmail, lang);
+      if (!phone) found.phone = tt(wizardText.phoneRequired, lang);
+      else if (!validPhone(phone)) found.phone = tt(wizardText.invalidPhone, lang);
+      if (telegram && !TELEGRAM_RE.test(telegram)) found.telegram = tt(wizardText.invalidTelegram, lang);
+      if (instagram && !INSTAGRAM_RE.test(instagram)) found.instagram = tt(wizardText.invalidInstagram, lang);
     }
+
     return found;
   }
 
@@ -89,8 +135,8 @@ export default function InquiryWizard({ telegramConfigured = true }) {
     return Object.keys(found).length === 0;
   }
 
-  // Final check across all steps. A restored draft with stale/invalid data
-  // must never be sent to the server.
+  // Final check across all steps so a restored draft with stale data cannot
+  // be submitted.
   function validateAll() {
     for (const index of [0, 1, 2]) {
       const found = getStepErrors(index);
@@ -122,13 +168,18 @@ export default function InquiryWizard({ telegramConfigured = true }) {
     setStatus("submitting");
     setErrors({});
     try {
+      const phone = String(data.contact.phone || data.contact.whatsapp || "").trim();
+      const zone = typeof Intl !== "undefined" && Intl.DateTimeFormat().resolvedOptions().timeZone;
       const response = await fetch("/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           services: data.services,
+          multipleServices: data.multipleServices,
+          details: data.details,
           project: { ...data.project, start: normalizeDateValue(data.project.start) },
-          contact: data.contact,
+          contact: { ...data.contact, phone, whatsapp: phone },
+          timeZone: zone || "UTC",
         }),
       });
 
