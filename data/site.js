@@ -3,7 +3,7 @@
 export const site = {
   name: "Yosef Kebede",
   // Text shown next to the logo mark in the header.
-  logoText: "YK",
+  logoText: "Yosef Kebede",
   location: "Hawassa, Ethiopia",
   locationAm: "ሀዋሳ፣ ኢትዮጵያ",
   email: "yosefkebedecheto@gmail.com",

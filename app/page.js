@@ -35,7 +35,7 @@ export default function Home() {
               <strong>{t("oneVision")}</strong>
               <small>{t("conceptToLaunch")}</small>
             </div>
-            <img src="/images/icon.webp" alt="" className="panel-mark" />
+            <img src="/logo.svg" alt="" className="panel-mark" />
           </div>
         </aside>
       </section>

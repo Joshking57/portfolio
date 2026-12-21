@@ -232,7 +232,7 @@ header>*{position:relative;z-index:1}
 @keyframes navSheen{0%,55%{background-position:130% 0}100%{background-position:-130% 0}}
 
 .logo{display:inline-flex;align-items:center;gap:.65rem;width:max-content;font:800 1.05rem var(--display);text-decoration:none;letter-spacing:-.02em}
-.logo-mark{display:block;width:52px;height:40px;flex:none;border-radius:0;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(0,229,255,.2))}
+.logo-mark{display:block;width:44px;height:44px;flex:none;border-radius:0;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(0,229,255,.2))}
 .logo-name{color:var(--ink)}
 .nav{display:flex;align-items:center;gap:.25rem}
 .nav a{
@@ -407,7 +407,7 @@ h1{
 .panel-footer div{display:flex;flex-direction:column}
 .panel-footer strong{font:800 1.05rem var(--display)}
 .panel-footer small{color:var(--muted)}
-.panel-mark{display:block;width:88px;height:56px;border-radius:0;object-fit:contain}
+.panel-mark{display:block;width:64px;height:64px;border-radius:0;object-fit:contain}
 
 /* ============================================================
    Portfolio
@@ -725,7 +725,7 @@ textarea.inq-input{resize:vertical;min-height:120px;line-height:1.5}
 @media(max-width:680px){
   header{grid-template-columns:auto 1fr;gap:.4rem;min-height:64px;border-radius:15px;padding:.4rem .5rem}
   .logo-name{display:none}
-  .logo-mark{width:46px;height:38px}
+  .logo-mark{width:40px;height:40px}
   .nav{display:none}
   .header-actions{justify-self:end;gap:.3rem}
   .header-cta{min-height:38px;padding:.45rem .6rem;font-size:.82rem}
