@@ -8,7 +8,7 @@ import {
   formatSubmittedAt,
   clip,
 } from "../../../lib/telegram";
-import { serviceOptions, tt } from "../../../data/inquiry";
+import { serviceOptions, tt, normalizeDateValue } from "../../../data/inquiry";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,7 +51,13 @@ export async function POST(request) {
   const country = clip(contact.country, 80);
   const goal = clip(project?.goal, 500);
   const reference = clip(project?.reference, 500);
-  const start = clip(project?.start, 80);
+
+  // Reject anything that is not a real YYYY-MM-DD date (e.g. 153673-04-04).
+  const rawStart = clip(project?.start, 80);
+  const start = normalizeDateValue(rawStart);
+  if (rawStart && !start) {
+    return fail("Invalid preferred start date. Please use YYYY-MM-DD (for example 2026-03-15).", 400);
+  }
 
   // --- Telegram must be configured. Never fake a successful delivery. ---
   if (!isTelegramConfigured()) {
@@ -82,20 +88,32 @@ export async function POST(request) {
     const reason = String(error?.message || "");
     if (reason === "TELEGRAM_NOT_CONFIGURED") return fail(setupHint(), 503);
     if (reason.includes("TELEGRAM_API_ERROR")) {
-      return fail("Telegram could not deliver your request. Please try again or contact me directly.", 502);
+      // Telegram's description is safe to show (it never contains the token).
+      const detail = reason.replace(/^TELEGRAM_API_ERROR:\s*/, "").slice(0, 240);
+      return fail(
+        `Telegram couldn't deliver your request${detail ? `: ${detail}` : ""}. Nothing was recorded as sent — please try again or contact me directly.`,
+        502
+      );
+    }
+    if (reason.includes("TELEGRAM_NETWORK_ERROR")) {
+      return fail("Couldn't reach Telegram to deliver your request. Please try again shortly.", 502);
+    }
+    if (reason.includes("TELEGRAM_MESSAGE_TOO_LONG")) {
+      return fail("Your request is too long to send. Please shorten the description and try again.", 400);
     }
     return fail("Your request could not be sent right now. Please try again.", 502);
   }
 
   try {
-    createProjectRequest({
+    await createProjectRequest({
       ...record,
       telegramStatus: "sent",
       telegramMessageId: telegram.messageId,
     });
   } catch (error) {
-    console.error("Saving project request failed:", error);
-    // Telegram already confirmed delivery — still report success to the client.
+    console.error("Saving project request failed:", error?.message || error);
+    // Telegram already confirmed delivery — never turn a delivered request
+    // into a failure because local bookkeeping had a problem.
   }
 
   // Existing optional email notification stays best-effort.

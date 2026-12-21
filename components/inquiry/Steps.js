@@ -3,8 +3,13 @@
 import Link from "next/link";
 import { useLanguage } from "../LanguageProvider";
 import { Field, StepHeading } from "./fields";
-import { tt, wizardText, serviceOptions, countries } from "../../data/inquiry";
+import { tt, wizardText, serviceOptions, countries, normalizeDateValue } from "../../data/inquiry";
 import { site } from "../../data/site";
+
+// YYYY-MM-DD using the visitor's local date (not UTC, which can be a day off).
+function localDateValue(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 function ServiceIcon({ name }) {
   const common = { viewBox: "0 0 24 24", "aria-hidden": true, fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" };
@@ -113,13 +118,16 @@ export function DetailsStep({ data, setData, errors }) {
             onChange={(e) => set({ reference: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.start}>
+        <Field label={wizardText.start} error={errors.start}>
           <input
             id="inq-start"
             className="inq-input"
             type="date"
-            value={p.start}
-            onChange={(e) => set({ start: e.target.value })}
+            min={localDateValue()}
+            max={`${new Date().getFullYear() + 10}-12-31`}
+            value={normalizeDateValue(p.start)}
+            aria-invalid={Boolean(errors.start)}
+            onChange={(e) => set({ start: normalizeDateValue(e.target.value) })}
           />
         </Field>
       </div>
@@ -228,7 +236,7 @@ export function Summary({ data, onEdit }) {
       <Row label={tt(wizardText.summaryDescription, lang)} value={p.description} />
       <Row label={tt(wizardText.summaryGoal, lang)} value={p.goal} />
       <Row label={tt(wizardText.summaryReference, lang)} value={p.reference} />
-      <Row label={tt(wizardText.summaryStart, lang)} value={p.start} />
+      <Row label={tt(wizardText.summaryStart, lang)} value={normalizeDateValue(p.start)} />
       <Row label={tt(wizardText.summaryClient, lang)} value={`${c.name}${contact ? ` · ${contact}` : ""}${c.country ? ` · ${c.country}` : ""}`} />
     </section>
   );

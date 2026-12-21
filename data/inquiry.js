@@ -2,6 +2,30 @@
 export const L = (en, am = en) => ({ en, am });
 export const tt = (value, lang) => (value && typeof value === "object" ? value[lang] || value.en : value);
 
+// Date fields MUST be canonical YYYY-MM-DD. A native date input can be made
+// to hold values such as "153673-04-04" (6-digit year), which used to leak
+// into the summary and the Telegram notification. Normalise on the client AND
+// re-check on the server; anything invalid becomes "" here.
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+export function normalizeDateValue(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  const match = DATE_RE.exec(raw);
+  if (!match) return "";
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const maxYear = new Date().getFullYear() + 10;
+  if (year < 2000 || year > maxYear) return "";
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) return "";
+  return `${match[1]}-${match[2]}-${match[3]}`;
+}
+
 export const wizardText = {
   eyebrow: L("Project inquiry", "የፕሮጀክት ጥያቄ"),
   title: L("Let's make something great.", "አስደናቂ ነገር እንፍጠር።"),
@@ -55,6 +79,7 @@ export const wizardText = {
   nameRequired: L("Please enter your name.", "እባክዎ ስምዎን ያስገቡ።"),
   contactRequired: L("Please add an email address or WhatsApp number.", "እባክዎ የኢሜይል አድራሻ ወይም የ WhatsApp ቁጥር ያስገቡ።"),
   invalidEmail: L("That email address doesn't look right.", "ያ የኢሜይል አድራሻ ትክክል አይመስልም።"),
+  invalidDate: L("Please enter a valid date in YYYY-MM-DD format.", "እባክዎ ቀኑን በYYYY-MM-DD ቅርጸት ያስገቡ።"),
   errorSubmit: L("We couldn't send your request. Please try again or contact me directly.", "ጥያቄዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ ወይም በቀጥታ ያግኙኝ።"),
 
   successTitle: L("Your vision starts here.", "የእርስዎ ራዕይ እዚህ ይጀምራል።"),
