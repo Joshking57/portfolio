@@ -27,6 +27,14 @@ export const messages = {
     conceptToLaunch: "From concept to launch",
     exploreWork: "Explore selected work",
     startProject: "Start a project",
+    pricingEyebrow: "Custom pricing",
+    pricingTitle: "Every project is unique.",
+    pricingLine1:
+      "I provide customized pricing based on your project requirements, complexity, and goals.",
+    pricingLine2:
+      "Tell me about your project, and I'll prepare a personalized quotation that fits your needs.",
+    pricingLine3: "Let's build something exceptional together.",
+    pricingCta: "Get a personalized quote",
     ask: "What do you need?",
     catAll: "Everything",
     catVideo: "Video editing",
@@ -77,6 +85,14 @@ export const messages = {
     conceptToLaunch: "ከሃሳብ እስከ ማስጀመሪያ",
     exploreWork: "የተመረጡ ስራዎችን ይመልከቱ",
     startProject: "ፕሮጀክት ጀምር",
+    pricingEyebrow: "ብጁ ዋጋ",
+    pricingTitle: "እያንዳንዱ ፕሮጀክት ልዩ ነው።",
+    pricingLine1:
+      "ዋጋውን በፕሮጀክትዎ መስፈርቶች፣ ውስብስብነትና ግቦች ላይ ተመስርቼ አዘጋጃለሁ።",
+    pricingLine2:
+      "ስለ ፕሮጀክትዎ ንገሩኝ፣ ለፍላጎትዎ የሚስማማ የግል ጥቅስ አዘጋጅልዎታለሁ።",
+    pricingLine3: "አብረን ልዩ የሆነ ነገር እንገንባ።",
+    pricingCta: "የግል ጥቅስ ያግኙ",
     ask: "ምን ያስፈልግሃል?",
     catAll: "ሁሉም",
     catVideo: "የቪዲዮ አርትዖት",

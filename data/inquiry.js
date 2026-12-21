@@ -33,6 +33,16 @@ export const wizardText = {
     "Three quick steps. Tell me what you need — I'll ask only the questions that matter for your service.",
     "ሶስት አጫጭር ደረጃዎች። ለሚፈልጉት አገልግሎት የሚያስፈልጉትን ብቻ እጠይቃለሁ።"
   ),
+  pricingTitle: L("Every project is unique.", "እያንዳንዱ ፕሮጀክት ልዩ ነው።"),
+  pricingLine1: L(
+    "I provide customized pricing based on your project requirements, complexity, and goals.",
+    "ዋጋውን በፕሮጀክትዎ መስፈርቶች፣ ውስብስብነትና ግቦች ላይ ተመስርቼ አዘጋጃለሁ።"
+  ),
+  pricingLine2: L(
+    "Tell me about your project, and I'll prepare a personalized quotation that fits your needs.",
+    "ስለ ፕሮጀክትዎ ንገሩኝ፣ ለፍላጎትዎ የሚስማማ የግል ጥቅስ አዘጋጅልዎታለሁ።"
+  ),
+  pricingLine3: L("Let's build something exceptional together.", "አብረን ልዩ የሆነ ነገር እንገንባ።"),
   stepService: L("Service", "አገልግሎት"),
   stepDetails: L("Your idea", "ሀሳብዎ"),
   stepContact: L("Contact", "እውቂያ"),

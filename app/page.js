@@ -50,6 +50,17 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="pricing" id="pricing">
+        <div className="pricing-card">
+          <p className="eyebrow"><span></span>{t("pricingEyebrow")}</p>
+          <h2>{t("pricingTitle")}</h2>
+          <p>{t("pricingLine1")}</p>
+          <p>{t("pricingLine2")}</p>
+          <p className="pricing-close">{t("pricingLine3")}</p>
+          <Link className="btn" href="/inquiry">{t("pricingCta")} <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
+
       <section className="contact" id="contact">
         <h2>{t("contactTitle")}</h2>
         <p>{t("contactText")}</p>

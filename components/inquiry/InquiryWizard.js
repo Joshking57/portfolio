@@ -243,6 +243,13 @@ export default function InquiryWizard({ telegramConfigured = true }) {
         <p>{tt(wizardText.subtitle, lang)}</p>
       </div>
 
+      <div className="inq-pricing" role="note">
+        <p className="inq-pricing-title">{tt(wizardText.pricingTitle, lang)}</p>
+        <p>{tt(wizardText.pricingLine1, lang)}</p>
+        <p>{tt(wizardText.pricingLine2, lang)}</p>
+        <p className="inq-pricing-close">{tt(wizardText.pricingLine3, lang)}</p>
+      </div>
+
       {!telegramConfigured && (
         <p className="inq-setup" role="note">{tt(wizardText.setupNotice, lang)}</p>
       )}
