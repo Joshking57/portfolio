@@ -10,6 +10,11 @@ export async function GET() {
     ok: true,
     endpoint: "yosef-projects-webhook",
     ready: isTelegramConfigured() && isWebhookSecretConfigured(),
+    config: {
+      botToken: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+      chatId: Boolean(process.env.TELEGRAM_CHAT_ID),
+      webhookSecret: isWebhookSecretConfigured(),
+    },
   });
 }
 
