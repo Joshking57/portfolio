@@ -40,8 +40,7 @@ export async function POST(request) {
     typeof update !== "object" ||
     Array.isArray(update) ||
     !Number.isInteger(update.update_id) ||
-    update.update_id <= 0 ||
-    (!update.message && !update.callback_query)
+    update.update_id <= 0
   ) {
     return NextResponse.json({ ok: false, error: "Invalid update" }, { status: 400 });
   }
