@@ -38,17 +38,42 @@ Copy `.env.example` to `.env.local` in this folder and fill in:
 ```
 TELEGRAM_BOT_TOKEN=123456789:AA...
 TELEGRAM_CHAT_ID=123456789
+TELEGRAM_WEBHOOK_SECRET=<long-random-secret>
 ```
+
+Generate the secret with:
+`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
 Restart `npm run dev`. The token is read only on the server and is never
 included in browser code.
 
-If either value is missing, the inquiry page displays a setup notice and
+If either bot value is missing, the inquiry page displays a setup notice and
 submission returns a clear error — it will not pretend the message was sent.
 
 ### 3. Deploy
-On Vercel, add the same two variables under **Project Settings → Environment
-Variables**, then redeploy.
+On Vercel, add `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and
+`TELEGRAM_WEBHOOK_SECRET` under **Project Settings → Environment Variables**,
+then redeploy.
+
+### 4. Activate the @yosefprojectbot webhook
+The bot replies to `/start` and inline buttons through
+`POST /api/telegram/webhook` (Vercel serverless function). After the site is
+deployed and the three variables above exist in Vercel, run once:
+
+```bash
+npm run webhook:set
+```
+
+This calls Telegram's official `setWebhook` with:
+- URL: `https://yosef-editor.vercel.app/api/telegram/webhook`
+- `secret_token`: `TELEGRAM_WEBHOOK_SECRET` (validated on every request)
+- `allowed_updates`: `message`, `callback_query`
+
+Useful commands: `npm run webhook:info` (status), `npm run webhook:delete`
+(detach). Optional `TELEGRAM_WEBHOOK_URL` overrides the webhook URL.
+The endpoint rejects requests without the matching
+`X-Telegram-Bot-Api-Secret-Token` header and uses in-memory rate limiting and
+update-ID de-duplication.
 
 ### Optional settings
 - `INQUIRY_EMAIL_API_KEY`, `INQUIRY_EMAIL_TO`, `INQUIRY_EMAIL_FROM` — an extra

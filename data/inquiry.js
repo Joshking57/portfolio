@@ -63,6 +63,9 @@ export const wizardText = {
   reference: L("Reference link or inspiration (optional)", "የማጣቀሻ አገናኝ ወይም መነሳሻ (አማራጭ)"),
   referencePlaceholder: L("https://…"),
   start: L("Preferred project start date (optional)", "የሚመረጥ የፕሮጀክት ጅምር ቀን (አማራጭ)"),
+  budget: L("Estimated budget (optional)", "የሚገመት በጀት (አማራጭ)"),
+  budgetPlaceholder: L("If you have a range in mind, share it here…", "የበጀት ክልል ካለዎት እዚህ ይጻፉ…"),
+  deadline: L("Target deadline (optional)", "የታለመ የማጠናቀቂያ ቀን (አማራጭ)"),
   optional: L("optional", "አማራጭ"),
 
   contactHeading: L("How can I reach you?", "እንዴት ልደርስብዎ?"),

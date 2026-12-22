@@ -255,6 +255,30 @@ export function DetailsStep({ data, setData, errors }) {
             onChange={(e) => set({ start: normalizeDateValue(e.target.value) })}
           />
         </Field>
+        <Field id="inq-budget" label={wizardText.budget}>
+          <input
+            id="inq-budget"
+            className="inq-input"
+            type="text"
+            maxLength="120"
+            placeholder={tt(wizardText.budgetPlaceholder, lang)}
+            value={p.budget || ""}
+            onChange={(e) => set({ budget: e.target.value })}
+          />
+        </Field>
+        <Field id="inq-deadline" label={wizardText.deadline} error={errors.deadline}>
+          <input
+            id="inq-deadline"
+            className="inq-input"
+            type="date"
+            min={localDateValue()}
+            max={`${new Date().getFullYear() + 10}-12-31`}
+            value={normalizeDateValue(p.deadline)}
+            aria-invalid={Boolean(errors.deadline)}
+            aria-describedby={errors.deadline ? "inq-deadline-error" : undefined}
+            onChange={(e) => set({ deadline: normalizeDateValue(e.target.value) })}
+          />
+        </Field>
       </div>
 
       {services.length > 0 && (
@@ -426,6 +450,8 @@ export function Summary({ data }) {
       <Row label={tt(wizardText.instagramUsername, lang)} value={at(c.instagram)} />
       <Row label={tt(wizardText.country, lang)} value={c.country} />
       <Row label={tt(wizardText.summaryStart, lang)} value={normalizeDateValue(p.start)} />
+      <Row label={tt(wizardText.deadline, lang)} value={normalizeDateValue(p.deadline)} />
+      <Row label={tt(wizardText.budget, lang)} value={p.budget} />
 
       {services.map((id) => (
         <div className="inq-summary-group" key={id}>

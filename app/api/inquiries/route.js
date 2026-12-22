@@ -16,6 +16,7 @@ import {
   serviceName,
   normalizeDateValue,
 } from "../../../data/inquiry";
+import { rateLimit, clientIp } from "../../../lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,6 +54,7 @@ export async function POST(request) {
   // the required part of the request.
   const description = clip(project?.description, 1600);
   const goal = clip(project?.goal, 500);
+  const budget = clip(project?.budget, 120);
   const reference = clip(project?.reference, 500);
 
   if (!contact || typeof contact !== "object") return fail("Contact information is required");
@@ -82,6 +84,21 @@ export async function POST(request) {
   const start = normalizeDateValue(rawStart);
   if (rawStart && !start) {
     return fail("Invalid preferred start date. Please use YYYY-MM-DD (for example 2026-03-15).", 400);
+  }
+
+  const rawDeadline = clip(project?.deadline, 80);
+  const deadline = normalizeDateValue(rawDeadline);
+  if (rawDeadline && !deadline) {
+    return fail("Invalid target deadline. Please use YYYY-MM-DD (for example 2026-06-15).", 400);
+  }
+
+  // Basic spam protection before doing any network work.
+  const limit = rateLimit(`inq:${clientIp(request)}`, { limit: 5, windowMs: 10 * 60 * 1000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many submissions from this connection. Please try again later or contact me directly." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfter) } }
+    );
   }
 
   // Timezone comes from the browser so the recorded submission time matches
@@ -125,7 +142,7 @@ export async function POST(request) {
     services: serviceNames,
     serviceIds: effective,
     multiple: Array.isArray(selected) && selected.includes("multiple"),
-    project: { description, goal, reference, start },
+    project: { description, goal, budget, reference, start, deadline },
     client: { name, email, phone, whatsapp: phone, telegram: telegramUser, instagram, country },
     details: cleanDetails,
   };

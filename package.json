@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "webhook:set": "node scripts/configure-webhook.mjs",
+    "webhook:info": "node scripts/configure-webhook.mjs --info",
+    "webhook:delete": "node scripts/configure-webhook.mjs --delete"
   },
   "dependencies": {
     "next": "^15.1.0",

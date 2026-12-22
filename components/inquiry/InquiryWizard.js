@@ -17,7 +17,7 @@ const DRAFT_KEY = "yk-inquiry-draft-simple";
 const INITIAL = {
   services: [],
   multipleServices: [],
-  project: { description: "", goal: "", reference: "", start: "" },
+  project: { description: "", goal: "", budget: "", reference: "", start: "", deadline: "" },
   contact: { name: "", email: "", phone: "", whatsapp: "", telegram: "", instagram: "", country: "" },
   details: {},
 };
@@ -101,6 +101,9 @@ export default function InquiryWizard({ telegramConfigured = true }) {
       if (data.project.start && !normalizeDateValue(data.project.start)) {
         found.start = tt(wizardText.invalidDate, lang);
       }
+      if (data.project.deadline && !normalizeDateValue(data.project.deadline)) {
+        found.deadline = tt(wizardText.invalidDate, lang);
+      }
       for (const id of effective) {
         for (const fieldId of getMissingRequired(id, data.details?.[id])) {
           found[`${id}.${fieldId}`] = tt(wizardText.fillRequiredField, lang)
@@ -177,7 +180,11 @@ export default function InquiryWizard({ telegramConfigured = true }) {
           services: data.services,
           multipleServices: data.multipleServices,
           details: data.details,
-          project: { ...data.project, start: normalizeDateValue(data.project.start) },
+          project: {
+            ...data.project,
+            start: normalizeDateValue(data.project.start),
+            deadline: normalizeDateValue(data.project.deadline),
+          },
           contact: { ...data.contact, phone, whatsapp: phone },
           timeZone: zone || "UTC",
         }),
