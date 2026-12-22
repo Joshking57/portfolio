@@ -138,6 +138,8 @@ function DynamicField({ serviceId, field, data, setData, errors }) {
     }));
   }
 
+  const describedBy = error ? `${id}-error` : undefined;
+
   let control;
   if (field.type === "select") {
     control = (
@@ -146,6 +148,7 @@ function DynamicField({ serviceId, field, data, setData, errors }) {
         className="inq-input"
         value={value}
         aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
         onChange={(e) => setValue(e.target.value)}
       >
         <option value="">—</option>
@@ -165,6 +168,7 @@ function DynamicField({ serviceId, field, data, setData, errors }) {
         placeholder={tt(field.placeholder, lang)}
         value={value}
         aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
         onChange={(e) => setValue(e.target.value)}
       />
     );
@@ -178,12 +182,13 @@ function DynamicField({ serviceId, field, data, setData, errors }) {
         placeholder={tt(field.placeholder, lang)}
         value={value}
         aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
         onChange={(e) => setValue(e.target.value)}
       />
     );
   }
 
-  return <Field label={field.label} required={field.required} error={error}>{control}</Field>;
+  return <Field id={id} label={field.label} required={field.required} error={error}>{control}</Field>;
 }
 
 /* ---------- 2. Project details (dynamic per service) ---------- */
@@ -202,7 +207,7 @@ export function DetailsStep({ data, setData, errors }) {
       />
 
       <div className="inq-fields-stack">
-        <Field label={wizardText.description} error={errors.description}>
+        <Field id="inq-description" label={wizardText.description} error={errors.description}>
           <textarea
             id="inq-description"
             className="inq-input"
@@ -211,10 +216,11 @@ export function DetailsStep({ data, setData, errors }) {
             placeholder={tt(wizardText.descriptionPlaceholder, lang)}
             value={p.description}
             aria-invalid={Boolean(errors.description)}
+            aria-describedby={errors.description ? "inq-description-error" : undefined}
             onChange={(e) => set({ description: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.goal}>
+        <Field id="inq-goal" label={wizardText.goal}>
           <input
             id="inq-goal"
             className="inq-input"
@@ -225,7 +231,7 @@ export function DetailsStep({ data, setData, errors }) {
             onChange={(e) => set({ goal: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.reference}>
+        <Field id="inq-reference" label={wizardText.reference}>
           <input
             id="inq-reference"
             className="inq-input"
@@ -236,7 +242,7 @@ export function DetailsStep({ data, setData, errors }) {
             onChange={(e) => set({ reference: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.start} error={errors.start}>
+        <Field id="inq-start" label={wizardText.start} error={errors.start}>
           <input
             id="inq-start"
             className="inq-input"
@@ -245,6 +251,7 @@ export function DetailsStep({ data, setData, errors }) {
             max={`${new Date().getFullYear() + 10}-12-31`}
             value={normalizeDateValue(p.start)}
             aria-invalid={Boolean(errors.start)}
+            aria-describedby={errors.start ? "inq-start-error" : undefined}
             onChange={(e) => set({ start: normalizeDateValue(e.target.value) })}
           />
         </Field>
@@ -294,7 +301,7 @@ export function ContactStep({ data, setData, errors }) {
       />
       <p className="inq-hint inq-hint-lead">{tt(wizardText.emailOrWhatsapp, lang)}</p>
       <div className="inq-grid-2">
-        <Field label={wizardText.fullName} required error={errors.name}>
+        <Field id="inq-name" label={wizardText.fullName} required error={errors.name}>
           <input
             id="inq-name"
             className="inq-input"
@@ -303,10 +310,11 @@ export function ContactStep({ data, setData, errors }) {
             maxLength="100"
             value={c.name}
             aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "inq-name-error" : undefined}
             onChange={(e) => set({ name: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.country}>
+        <Field id="inq-country" label={wizardText.country}>
           <select
             id="inq-country"
             className="inq-input"
@@ -319,7 +327,7 @@ export function ContactStep({ data, setData, errors }) {
             ))}
           </select>
         </Field>
-        <Field label={wizardText.email} required error={errors.email}>
+        <Field id="inq-email" label={wizardText.email} required error={errors.email}>
           <input
             id="inq-email"
             className="inq-input"
@@ -328,10 +336,11 @@ export function ContactStep({ data, setData, errors }) {
             maxLength="160"
             value={c.email}
             aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "inq-email-error" : undefined}
             onChange={(e) => set({ email: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.phone} required error={errors.phone || errors.whatsapp}>
+        <Field id="inq-phone" label={wizardText.phone} required error={errors.phone || errors.whatsapp}>
           <input
             id="inq-phone"
             className="inq-input"
@@ -341,10 +350,11 @@ export function ContactStep({ data, setData, errors }) {
             placeholder="+251…"
             value={phone}
             aria-invalid={Boolean(errors.phone || errors.whatsapp)}
+            aria-describedby={errors.phone || errors.whatsapp ? "inq-phone-error" : undefined}
             onChange={(e) => set({ phone: e.target.value, whatsapp: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.telegramUsername} error={errors.telegram}>
+        <Field id="inq-telegram" label={wizardText.telegramUsername} error={errors.telegram}>
           <input
             id="inq-telegram"
             className="inq-input"
@@ -353,10 +363,11 @@ export function ContactStep({ data, setData, errors }) {
             placeholder="@username"
             value={c.telegram || ""}
             aria-invalid={Boolean(errors.telegram)}
+            aria-describedby={errors.telegram ? "inq-telegram-error" : undefined}
             onChange={(e) => set({ telegram: e.target.value })}
           />
         </Field>
-        <Field label={wizardText.instagramUsername} error={errors.instagram}>
+        <Field id="inq-instagram" label={wizardText.instagramUsername} error={errors.instagram}>
           <input
             id="inq-instagram"
             className="inq-input"
@@ -365,6 +376,7 @@ export function ContactStep({ data, setData, errors }) {
             placeholder="@username"
             value={c.instagram || ""}
             aria-invalid={Boolean(errors.instagram)}
+            aria-describedby={errors.instagram ? "inq-instagram-error" : undefined}
             onChange={(e) => set({ instagram: e.target.value })}
           />
         </Field>

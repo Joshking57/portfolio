@@ -45,7 +45,9 @@ export default function Home() {
       <section className="about" id="about">
         <h2>{t("aboutMe")}</h2>
         <div>
-          <p>{localize(site, lang, "bio")}</p>
+          {localize(site, lang, "bio").split("\n\n").map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
           {site.tools && <p>{t("tools")} {site.tools}</p>}
         </div>
       </section>

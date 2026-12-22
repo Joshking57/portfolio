@@ -136,7 +136,7 @@ export const serviceOptions = [
     id: "app",
     icon: "app",
     name: L("Android & iOS App Development", "የ Android እና iOS መተግበሪያዎች"),
-    description: L("Native and cross-platform mobile apps.", "የአፍ መፍቻና ባለብዙ መድረክ መተግበሪያዎች።"),
+    description: L("Native and cross-platform mobile apps.", "በ Androidና iOS ላይ የሚሰሩና ባለብዙ መድረክ መተግበሪያዎች።"),
   },
   {
     id: "web",

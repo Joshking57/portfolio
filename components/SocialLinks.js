@@ -34,6 +34,7 @@ export default function SocialLinks() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     if (!open) return;
@@ -41,7 +42,10 @@ export default function SocialLinks() {
       if (!menuRef.current?.contains(event.target)) setOpen(false);
     }
     function onKeyDown(event) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -79,10 +83,12 @@ export default function SocialLinks() {
       </li>
       <li className="social-dropdown" ref={menuRef}>
         <button
+          ref={triggerRef}
           type="button"
           className="social-link"
           aria-haspopup="true"
           aria-expanded={open}
+          aria-controls="youtube-channels-menu"
           aria-label={t("youtubeChannels")}
           title={t("youtubeChannels")}
           onClick={() => setOpen((v) => !v)}
@@ -90,7 +96,7 @@ export default function SocialLinks() {
           <YouTubeIcon />
         </button>
         {open && (
-          <div className="social-menu">
+          <div className="social-menu" id="youtube-channels-menu">
             {site.youtube.map((y) => (
               <a key={y.url} href={y.url} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                 {y.label}

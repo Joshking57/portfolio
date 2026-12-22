@@ -2,7 +2,7 @@ import InquiryWizard from "../../components/inquiry/InquiryWizard";
 import { isTelegramConfigured } from "../../lib/telegram";
 
 export const metadata = {
-  title: "Start a Project – Yosef Kebede",
+  title: "Start a Project",
   description: "Tell Yosef about your project: video, design, apps, websites or social media.",
 };
 

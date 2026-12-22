@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import Icon from "./Icon";
 import { useLanguage } from "./LanguageProvider";
@@ -18,16 +19,32 @@ export default function ProjectDetail({ project }) {
   return (
     <article className="detail" style={{ "--c": k.color }}>
       <Link className="back" href="/#portfolio">← {t("allWork")}</Link>
-      <p className="kind">{kindLabel}</p>
+      <p className="kind">
+        {kindLabel}
+        {project.concept && <span className="kind-concept"> · {t("kindConcept")}</span>}
+      </p>
       <h1 className="detail-title">{title}</h1>
       <p className="lede">{desc}</p>
 
       <div className="player">
         {embed ? (
-          <iframe src={embed} title={title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
+          <iframe
+            src={embed}
+            title={title}
+            allow="fullscreen; picture-in-picture"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            loading="lazy"
+          />
         ) : project.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.image} alt={title} />
+          <Image
+            src={project.image}
+            alt={title}
+            fill
+            sizes="(max-width: 760px) 100vw, 960px"
+            priority
+            quality={85}
+          />
         ) : (
           <div className="thumb big"><Icon cat={project.cat} /></div>
         )}

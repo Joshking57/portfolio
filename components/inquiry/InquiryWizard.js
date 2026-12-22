@@ -221,11 +221,11 @@ export default function InquiryWizard({ telegramConfigured = true }) {
 
   if (status === "success") {
     return (
-      <main className="inq-shell">
+      <div className="inq-shell">
         <div className="inq-card inq-card-success">
           <SuccessScreen reference={reference} submittedAt={submittedAt} />
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -236,7 +236,7 @@ export default function InquiryWizard({ telegramConfigured = true }) {
   ];
 
   return (
-    <main className="inq-shell">
+    <div className="inq-shell">
       <div className="inq-intro">
         <p className="inq-eyebrow">{tt(wizardText.eyebrow, lang)}</p>
         <h1>{tt(wizardText.title, lang)}</h1>
@@ -283,6 +283,6 @@ export default function InquiryWizard({ telegramConfigured = true }) {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

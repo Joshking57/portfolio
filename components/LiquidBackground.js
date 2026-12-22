@@ -30,7 +30,7 @@ const REVEAL_SELECTOR = [
   ".detail .player",
 ].join(", ");
 
-const SECTION_IDS = ["portfolio", "about", "contact"];
+const SECTION_IDS = ["portfolio", "about", "pricing", "contact"];
 
 export default function LiquidBackground() {
   const pointerRef = useRef(null);

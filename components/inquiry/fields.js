@@ -3,7 +3,7 @@
 import { useLanguage } from "../LanguageProvider";
 import { tt, wizardText } from "../../data/inquiry";
 
-export function Field({ label, required, error, children, hint }) {
+export function Field({ label, required, error, children, hint, id }) {
   const { lang } = useLanguage();
   return (
     <label className={`inq-field${error ? " is-error" : ""}`}>
@@ -12,8 +12,8 @@ export function Field({ label, required, error, children, hint }) {
         {required && <em aria-label={tt(wizardText.required, lang)}>*</em>}
       </span>
       {children}
-      {hint && <span className="inq-hint">{tt(hint, lang)}</span>}
-      {error && <span className="inq-error" role="alert">{error}</span>}
+      {hint && <span className="inq-hint" id={id ? `${id}-hint` : undefined}>{tt(hint, lang)}</span>}
+      {error && <span className="inq-error" id={id ? `${id}-error` : undefined} role="alert">{error}</span>}
     </label>
   );
 }
