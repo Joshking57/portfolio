@@ -59,7 +59,7 @@ export default function Header() {
   return (
     <header>
       <Link className="logo" href="/" aria-label={t("homeAria", { name: site.logoText })}>
-        <img src="/logo.svg" alt="" className="logo-mark" aria-hidden="true" />
+        <img src="/logo.webp" alt="" className="logo-mark" aria-hidden="true" />
         <span className="logo-name">{site.logoText}</span>
       </Link>
       <nav className="nav" aria-label={t("mainNav")}>

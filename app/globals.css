@@ -245,7 +245,7 @@ header>*{position:relative;z-index:1}
 @keyframes navSheen{0%,55%{background-position:130% 0}100%{background-position:-130% 0}}
 
 .logo{display:inline-flex;align-items:center;gap:.65rem;width:max-content;font:800 1.05rem var(--display);text-decoration:none;letter-spacing:-.02em}
-.logo-mark{display:block;width:44px;height:44px;flex:none;border-radius:0;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(0,229,255,.2))}
+.logo-mark{display:block;width:44px;height:44px;flex:none;border-radius:6px;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(0,229,255,.2))}
 .logo-name{color:var(--ink)}
 .nav{display:flex;align-items:center;gap:.25rem}
 .nav a{
@@ -459,7 +459,7 @@ h1{
 .panel-footer div{display:flex;flex-direction:column}
 .panel-footer strong{font:800 1.05rem var(--display)}
 .panel-footer small{color:var(--muted)}
-.panel-mark{display:block;width:64px;height:64px;border-radius:0;object-fit:contain}
+.panel-mark{display:block;width:64px;height:64px;border-radius:8px;object-fit:contain}
 
 /* ============================================================
    Portfolio

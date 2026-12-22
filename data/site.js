@@ -11,7 +11,7 @@ export const site = {
   // environment to change them without editing this file.
   telegram: process.env.NEXT_PUBLIC_TELEGRAM_URL || "https://t.me/jo_hustlers",
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/jooohits",
-  instagramUsername: "jooohits",
+  instagramUsername: "jooohits", 
   youtube: [
     { label: "YouTube (JO TECH)", url: "https://youtube.com/@jotech1234" },
     { label: "YouTube (JOMA FILE)", url: "https://youtube.com/@jomafile" },

@@ -56,7 +56,7 @@ export const projects = [
   },
   {
     slug: "event-poster-series",
-    cat: "design",
+    cat: "design", 
     title: "Four-Night Music Festival — Poster Concept",
     titleAm: "የአራት ምሽት የሙዚቃ ፌስቲቫል — የፖስተር ጽንሰ-ሀሳብ",
     desc: "Event poster concept for a four-night live music festival.",
