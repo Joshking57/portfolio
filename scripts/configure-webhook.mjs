@@ -67,7 +67,11 @@ async function api(method, payload = {}) {
 
 function report(info) {
   console.log("Webhook URL:", info.url || "(none)");
-  console.log("Secret configured on Telegram:", Boolean(info.secret_token_set));
+  if (typeof info.secret_token_set === "boolean") {
+    console.log("Secret configured on Telegram:", info.secret_token_set);
+  } else {
+    console.log("Secret token: sent via setWebhook (getWebhookInfo does not disclose it)");
+  }
   console.log("Allowed updates:", (info.allowed_updates || []).join(", ") || "(all)");
   console.log("Pending updates:", info.pending_update_count ?? 0);
   if (info.last_error_message) console.log("Last error:", info.last_error_message);
