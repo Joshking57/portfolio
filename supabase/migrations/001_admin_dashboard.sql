@@ -423,6 +423,14 @@ values
   ('second-channel', 'JOMA FILE YouTube Channel', 'JOMA FILE የዩቲዩብ ቻናል', 'social', 'My second YouTube channel for Amharic documentary and long-form videos.', 'ለአማርኛ ዶክመንተሪ እና ረጅም ቪዲዮዎች የሚያገለግል ሁለተኛ የዩቲዩብ ቻናል።', null, null, 'https://www.youtube.com/@jomafile', false, true, 100)
 on conflict (slug) do nothing;
 
+-- ---------- Table privileges (RLS still enforced) ----------
+-- Tables created via SQL Editor don't always receive default grants for
+-- anon/authenticated. Without these, Supabase returns "permission denied".
+grant usage on schema public to anon, authenticated;
+grant select on public.admin_users to authenticated;
+grant select on public.projects, public.services, public.site_content, public.skills, public.experience, public.testimonials to anon, authenticated;
+grant select, insert, update, delete on public.projects, public.services, public.inquiries, public.site_content, public.skills, public.experience, public.testimonials to authenticated;
+
 -- ---------- IMPORTANT: create your admin account ----------
 -- 1. In Supabase Dashboard -> Authentication -> Users, create a user with email/password.
 -- 2. Copy that user's UUID and run:
