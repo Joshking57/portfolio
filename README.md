@@ -96,12 +96,15 @@ The portfolio now includes a private admin dashboard at `/admin`.
 
 ### 1. Create a Supabase project
 1. Go to https://supabase.com and create a project.
-2. In **Project Settings -> API**, copy:
+2. In **Project Settings -> API** (or **Connect -> Framework: Next.js**), copy:
    - Project URL -> `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon` public key -> `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` secret key -> `SUPABASE_SERVICE_ROLE_KEY` (server-only)
+   - **Publishable key** (`sb_publishable_...`, formerly the `anon` key) -> `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`  
+     (older projects may use `NEXT_PUBLIC_SUPABASE_ANON_KEY` — both are accepted)
+   - **Secret key** (formerly `service_role` key) -> `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`), **server-only**
 
-Add these to `.env.local` locally and to Vercel **Environment Variables** for Production/Preview.
+The admin login, session verification, `admin_users` authorization, RLS-protected dashboard CRUD, and public portfolio reads work with just the Project URL + Publishable Key. The server Secret Key additionally enables server-only operations such as persisting contact form inquiries into Supabase.
+
+Add your values to `.env.local` locally and to Vercel **Environment Variables** for Production/Preview. Never put the Secret Key in a `NEXT_PUBLIC_*` variable.
 
 ### 2. Run the database migration
 1. Open Supabase **SQL Editor**.
@@ -136,8 +139,8 @@ Open:
 ### 6. Vercel deployment
 Add these environment variables in Vercel:
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+- `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`) — server-only
 - `SUPABASE_STORAGE_BUCKET` (optional, defaults to `portfolio`)
 - existing Telegram variables (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, etc.)
 

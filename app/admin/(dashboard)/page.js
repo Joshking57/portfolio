@@ -1,10 +1,10 @@
 ﻿import Link from "next/link";
-import { createAdminClient } from "../../../lib/supabase/admin";
+import { requireAdminUser } from "../../../lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
 async function getStats() {
-  const admin = createAdminClient();
+  const { supabaseAdmin: admin } = await requireAdminUser();
 
   const [projectsRes, servicesRes, inquiriesRes, unreadRes, recentInquiriesRes, recentProjectsRes] = await Promise.all([
     admin.from("projects").select("id, is_published", { count: "exact" }),

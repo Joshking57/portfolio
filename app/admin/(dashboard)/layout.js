@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }) {
             <p className="admin-eyebrow">Admin Access</p>
             <h1>Dashboard unavailable</h1>
             <p>{error?.message || "Unable to verify admin access."}</p>
-            <p className="admin-muted">Make sure Supabase is configured and your account is listed in the <code>admin_users</code> table.</p>
+            <p className="admin-muted">Make sure NEXT_PUBLIC_SUPABASE_URL and your Supabase Publishable Key are configured, and your user ID is listed in the <code>admin_users</code> table with <code>is_active = true</code>.</p>
             <a className="admin-btn admin-btn-primary" href="/admin/login">Go to login</a>
           </div>
         </div>
