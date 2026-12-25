@@ -1,15 +1,18 @@
 import { notFound } from "next/navigation";
 import ProjectDetail from "../../../components/ProjectDetail";
-import { projects } from "../../../data/projects";
+import { getProjectBySlug, getPublicProjects } from "../../../lib/public-data";
 import { site } from "../../../data/site";
 
-export function generateStaticParams() {
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const projects = await getPublicProjects();
   return projects.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
+  const p = await getProjectBySlug(slug);
   return p
     ? {
         title: p.title,
@@ -26,7 +29,7 @@ export async function generateMetadata({ params }) {
 
 export default async function ProjectPage({ params }) {
   const { slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
+  const p = await getProjectBySlug(slug);
   if (!p) notFound();
 
   return <ProjectDetail project={p} />;

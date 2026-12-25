@@ -89,3 +89,73 @@ Inquiries are also saved locally to `data/inquiries.sqlite` (table
 2. Go to vercel.com, sign in with GitHub, click "Add New → Project", pick the repository, and click Deploy.
    Add the environment variables from above before deploying.
 3. Every time you push a change, the site updates by itself.
+
+## Admin dashboard (Supabase)
+
+The portfolio now includes a private admin dashboard at `/admin`.
+
+### 1. Create a Supabase project
+1. Go to https://supabase.com and create a project.
+2. In **Project Settings -> API**, copy:
+   - Project URL -> `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon` public key -> `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role` secret key -> `SUPABASE_SERVICE_ROLE_KEY` (server-only)
+
+Add these to `.env.local` locally and to Vercel **Environment Variables** for Production/Preview.
+
+### 2. Run the database migration
+1. Open Supabase **SQL Editor**.
+2. Run the SQL in `supabase/migrations/001_admin_dashboard.sql`.
+   This creates tables for projects, services, inquiries, site content, skills, experience, testimonials, admin users, and the `portfolio` storage bucket with RLS policies.
+
+### 3. Create the admin user (no public registration)
+1. In Supabase **Authentication -> Users**, create a user with email/password for Yosef.
+2. Copy the user's UUID.
+3. Run this SQL in Supabase SQL Editor:
+
+```sql
+insert into public.admin_users (user_id, email, role, is_active)
+values ('YOUR_AUTH_USER_UUID_HERE', 'your-admin@email.com', 'admin', true)
+on conflict (user_id) do update set email = excluded.email, is_active = true;
+```
+
+Only users listed in `admin_users` with `is_active = true` can access `/admin`.
+
+### 4. Storage
+The migration creates a public bucket named `portfolio` for images. Admin image uploads are sent through a protected server API route (`/api/admin/upload`) and stored in this bucket.
+
+### 5. Local development
+```bash
+npm install
+npm run dev
+```
+Open:
+- Portfolio: http://localhost:3000
+- Admin login: http://localhost:3000/admin/login
+
+### 6. Vercel deployment
+Add these environment variables in Vercel:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_STORAGE_BUCKET` (optional, defaults to `portfolio`)
+- existing Telegram variables (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, etc.)
+
+Redeploy after setting variables.
+
+### 7. What the dashboard manages
+- Overview stats (projects, services, inquiries, unread messages, recent activity)
+- Projects CRUD (publish/unpublish, image upload, GitHub/live URLs, technologies)
+- Services CRUD (description, price label, image, visibility)
+- Client inquiries (read/unread, status, search/filter, delete)
+- Website content (hero, about, skills, experience, testimonials, contact, social links, resume/CV)
+
+### 8. Contact form + Telegram
+The existing inquiry form still sends Telegram notifications. After Telegram confirms delivery, the inquiry is also saved to Supabase so it appears in the admin dashboard.
+
+### Security notes
+- Admin routes are protected by middleware + server-side admin checks.
+- Admin API routes require an authenticated admin user.
+- Database tables use Row Level Security (RLS).
+- The Supabase service role key is server-only.
+- No public admin registration is exposed.

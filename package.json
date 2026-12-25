@@ -11,6 +11,8 @@
     "webhook:delete": "node scripts/configure-webhook.mjs --delete"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

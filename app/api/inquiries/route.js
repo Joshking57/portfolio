@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { createProjectRequest, generateReference } from "../../../lib/inquiry-db";
 import { notifyOwner } from "../../../lib/inquiry-email";
 import {
@@ -17,6 +17,8 @@ import {
   normalizeDateValue,
 } from "../../../data/inquiry";
 import { rateLimit, clientIp } from "../../../lib/rate-limit";
+import { createAdminClient } from "../../../lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "../../../lib/supabase/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +35,43 @@ function validPhone(value) {
 
 function fail(message, status = 400) {
   return NextResponse.json({ error: message }, { status });
+}
+
+async function saveInquiryToSupabase(record) {
+  if (!isSupabaseAdminConfigured()) return { saved: false, reason: "not_configured" };
+  try {
+    const admin = createAdminClient();
+    const payload = {
+      reference: record.reference,
+      name: record.client.name,
+      email: record.client.email,
+      phone: record.client.phone,
+      telegram: record.client.telegram || null,
+      instagram: record.client.instagram || null,
+      country: record.client.country || null,
+      services: record.services,
+      service_ids: record.serviceIds,
+      description: record.project.description || null,
+      goal: record.project.goal || null,
+      budget: record.project.budget || null,
+      reference_link: record.project.reference || null,
+      preferred_start: record.project.start || null,
+      deadline: record.project.deadline || null,
+      details: record.details || {},
+      status: "new",
+      is_read: false,
+      source: "website",
+      telegram_message_id: record.telegramMessageId ? String(record.telegramMessageId) : null,
+      submitted_at: record.createdAt,
+      time_zone: record.timeZone || "UTC",
+    };
+    const { error } = await admin.from("inquiries").insert(payload);
+    if (error) throw error;
+    return { saved: true };
+  } catch (error) {
+    console.error("Saving inquiry to Supabase failed:", error?.message || error);
+    return { saved: false, reason: error?.message || "unknown" };
+  }
 }
 
 export async function POST(request) {
@@ -172,6 +211,8 @@ export async function POST(request) {
     return fail("Your request could not be sent right now. Please try again.", 502);
   }
 
+  record.telegramMessageId = telegram.messageId;
+
   try {
     await createProjectRequest({
       ...record,
@@ -182,6 +223,13 @@ export async function POST(request) {
     console.error("Saving project request failed:", error?.message || error);
     // Telegram already confirmed delivery — never turn a delivered request
     // into a failure because local bookkeeping had a problem.
+  }
+
+  // Save to Supabase for the admin dashboard (best-effort, after confirmed delivery).
+  try {
+    await saveInquiryToSupabase(record);
+  } catch (error) {
+    console.error("Supabase inquiry save failed:", error?.message || error);
   }
 
   // Existing optional email notification stays best-effort.

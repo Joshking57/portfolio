@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
-import { site } from "../data/site";
+import { site as defaultSite } from "../data/site";
 
 function TelegramIcon() {
   return (
@@ -30,7 +30,9 @@ function YouTubeIcon() {
   );
 }
 
-export default function SocialLinks() {
+export default function SocialLinks({ links }) {
+  const site = { ...defaultSite, ...(links || {}) };
+  const youtube = Array.isArray(site.youtube) && site.youtube.length ? site.youtube : defaultSite.youtube;
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
@@ -97,7 +99,7 @@ export default function SocialLinks() {
         </button>
         {open && (
           <div className="social-menu" id="youtube-channels-menu">
-            {site.youtube.map((y) => (
+            {youtube.map((y) => (
               <a key={y.url} href={y.url} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                 {y.label}
               </a>

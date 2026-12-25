@@ -2,11 +2,11 @@
 import { useState } from "react";
 import ProjectCard from "./ProjectCard";
 import { useLanguage } from "./LanguageProvider";
-import { categories, projects } from "../data/projects";
+import { categories as defaultCategories, projects as defaultProjects } from "../data/projects";
 
-export default function Portfolio() {
+export default function Portfolio({ projects = defaultProjects, categories = defaultCategories }) {
   const [current, setCurrent] = useState("all");
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const list = projects.filter((p) => current === "all" || p.cat === current);
   const catLabel = (key) =>
     key === "all" ? t("catAll") : t(`cat${key[0].toUpperCase()}${key.slice(1)}`);
@@ -37,7 +37,7 @@ export default function Portfolio() {
       <p className="count" aria-live="polite">{countText}</p>
       <div className="grid">
         {list.map((p) => (
-          <ProjectCard key={p.slug} project={p} />
+          <ProjectCard key={p.slug || p.id} project={p} />
         ))}
       </div>
     </section>

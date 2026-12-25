@@ -882,3 +882,53 @@ textarea.inq-input{resize:vertical;min-height:120px;line-height:1.5}
   .inq-summary-row{flex-direction:column;gap:.2rem}
   .inq-summary-row strong{text-align:left;max-width:100%}
 }
+/* ===== Public CMS sections (services / skills / experience / testimonials) ===== */
+.services,.skills,.experience,.testimonials{padding:0 0 5rem}
+.section-head{margin:0 0 1.6rem}
+.section-head h2{margin:.2rem 0 0;color:var(--ink);font:800 clamp(2rem,4.5vw,3.2rem)/1.08 var(--display);letter-spacing:-.04em}
+.service-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
+.service-card{
+  padding:1.25rem;border:1px solid var(--glass-edge);border-radius:22px;
+  background:linear-gradient(160deg,rgba(245,250,252,.07),var(--glass-blue-tint) 55%,var(--glass-tint)),var(--surface);
+  box-shadow:inset 0 1px 0 var(--glass-top),0 14px 35px var(--shadow);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  transition:transform .2s,border-color .2s;
+}
+.service-card:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.32)}
+.service-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(0,229,255,.1);color:var(--accent);border:1px solid rgba(0,229,255,.18);margin-bottom:1rem;font:800 1rem var(--display)}
+.service-image{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;margin-bottom:1rem;border:1px solid var(--line)}
+.service-card h3{margin:0 0 .55rem;color:var(--ink);font:800 1.02rem/1.25 var(--display);letter-spacing:-.02em}
+.service-card p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.7}
+.service-price{margin-top:.9rem !important;color:var(--accent) !important;font-weight:700;font-size:.84rem !important}
+
+.skills-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.skill-card,.experience-card,.testimonial-card{
+  padding:1.25rem;border:1px solid var(--glass-edge);border-radius:20px;
+  background:linear-gradient(160deg,rgba(245,250,252,.06),var(--glass-blue-tint) 55%,var(--glass-tint)),var(--surface);
+  box-shadow:inset 0 1px 0 var(--glass-top),0 12px 30px var(--shadow);
+}
+.skill-top{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
+.skill-top strong{color:var(--ink);font:800 1rem var(--display)}
+.skill-top span{color:var(--accent);font-size:.8rem;font-weight:700}
+.skill-cat{margin:.35rem 0 .9rem;color:var(--muted);font-size:.82rem}
+.skill-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;border:1px solid rgba(255,255,255,.04)}
+.skill-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--teal))}
+
+.experience-list{display:grid;gap:1rem}
+.experience-meta{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.55rem}
+.experience-period{color:var(--accent);font-size:.8rem;font-weight:700}
+.experience-company{color:var(--muted);font-size:.8rem}
+.experience-card h3{margin:0 0 .45rem;color:var(--ink);font:800 1.15rem var(--display)}
+.experience-card p{margin:0;color:var(--muted);line-height:1.75}
+
+.testimonial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.testimonial-quote{margin:0 0 1.1rem;color:var(--ink);line-height:1.8;font-size:.98rem}
+.testimonial-person{display:flex;align-items:center;gap:.75rem}
+.testimonial-avatar{width:42px;height:42px;border-radius:14px;object-fit:cover;border:1px solid var(--line)}
+.testimonial-avatar.placeholder{display:grid;place-items:center;background:rgba(0,229,255,.1);color:var(--accent);font-weight:800}
+.testimonial-person strong{display:block;color:var(--ink);font-size:.92rem}
+.testimonial-person span{display:block;color:var(--muted);font-size:.78rem}
+
+@media(max-width:1100px){.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.service-grid,.skills-grid,.testimonial-grid{grid-template-columns:1fr}.services,.skills,.experience,.testimonials{padding-bottom:3.5rem}}
+@media(max-width:1000px) and (min-width:761px){.skills-grid,.testimonial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
